@@ -5,7 +5,7 @@
 
 Every fact on this page needs a source link. Unsourced lines get the `needs-source` label.
 
-Sources were checked on 2026-12-21. The tax authority spec, passport zone, asylum file number, temporary certificate and section 4 were checked on 2026-12-22. PayInc's 2025 report no longer opened on its own site on 2026-12-23, so we link the Internet Archive's copy from 2026-05-19 and checked the text there.
+Sources were checked on 2026-12-21. The tax authority spec, passport zone, asylum file number, temporary certificate and section 4 were checked on 2026-12-22. PayInc's 2025 report no longer opened on its own site on 2026-12-23, so we link the Internet Archive's copy from 2026-05-19 and checked the text there. The providers in section 2, except Home Affairs, were checked on 2026-12-23.
 
 ## 1. ID types
 
@@ -42,17 +42,22 @@ The links to regulation 3 and Annexure 8 go to a private reprint of the Identifi
 
 ## 2. Verification providers
 
-In alphabetical order. A listing is not a recommendation.
+Signup requirements, who can get a test key without a company, and payment providers are in [docs/providers.md](../../docs/providers.md#south-africa-za). In alphabetical order. A listing is not a recommendation.
 
 | Provider | ID types covered | Sandbox? | Docs |
 |---|---|---|---|
+| Datanamix | Identity number, with or without the ID photo | Yes, free unless marked otherwise | [ID verification][datanamix], [sandbox][datanamix-sandbox] |
 | Department of Home Affairs (population register) | Identity number | Not found | [Service][hanis], [fees][fees]: R10 per real-time check, R1 per field in batches, free for the state |
-| Didit | Identity number | Yes, not billed | [API][didit], [sandbox][didit-sandbox] |
+| Didit | Identity number, driving licence | Yes, not billed | [API][didit], [all checks][didit-countries], [sandbox][didit-sandbox] |
 | Dojah | Identity number | Yes, free | [API][dojah], [sandbox][dojah-sandbox] |
 | Incode | ID card, driving licence, passport | Yes, cost not stated | [API][incode], [sandbox address][incode-sandbox] |
+| Kora | Identity number | Yes, test data only | [API][kora], [sandbox][kora-sandbox] |
 | OmniCheck | Identity number, ID card or book, driving licence barcode | Not stated | [API][omnicheck], [ID checks][omnicheck-id] |
-| Smile ID | Identity number | Yes, cost not stated | [Coverage][smile], [sandbox][smile-sandbox] |
-| VerifyNow | Identity number, smart ID card and driving licence barcodes, passport | Yes, uses no credits | [API][verifynow] |
+| Prembly (IdentityPass) | Identity number, phone number | Yes, never charged. Signup needs a company email | [Coverage][prembly], [sandbox][prembly-sandbox] |
+| Smile ID | Identity number. Documents: identity card and green book, driving licence, passport, residence permit, refugee ID, seaman's book | Yes, cost not stated | [ID numbers][smile], [documents][smile-documents], [sandbox][smile-sandbox] |
+| Sumsub | Identity number | Yes, not billed. The free trial asks for company details | [Coverage][sumsub], [sandbox][sumsub-sandbox] |
+| VerifyNow | Identity number, refugee or asylum file number, smart ID card and driving licence barcodes, passport | Yes, uses no credits | [API][verifynow] |
+| Youverify | Identity number, phone number. Documents: ID card, driving licence, passport | Yes, never billed | [Coverage][youverify], [sandbox][youverify-sandbox] |
 
 ## 3. Payment rails
 
@@ -137,17 +142,29 @@ This is a sourced overview, not legal advice. Section numbers are from [POPIA][p
 [greenbook]: https://www.dha.gov.za/index.php/statements-speeches/2119-next-phase-smart-id-card-rollout-for-naturalised-citizens-and-permanent-residents
 [hanis]: https://www.gov.za/news/media-statements/home-affairs-launch-world-class-new-identity-verification-service-and-cost
 [fees]: https://www.gov.za/sites/default/files/gcis_document/202506/52893gon6336.pdf
+[datanamix]: https://www.datanamix.com/all-products/id-verification/
+[datanamix-sandbox]: https://www.datanamix.com/developer-hub/
+[didit-countries]: https://docs.didit.me/core-technology/database-validation/database-validation-supported-countries.md
 [didit]: https://docs.didit.me/api-reference/database-validation/south-africa/national-id.md
 [didit-sandbox]: https://docs.didit.me/integration/sandbox-testing
 [dojah]: https://docs.dojah.io/api-reference/individual-verification/south-africa/national-id
 [dojah-sandbox]: https://docs.dojah.io/api-reference/get-started/sandbox-test-data
 [incode]: https://developer.incode.com/general-reference/system-of-record-south-africa.md
 [incode-sandbox]: https://developer.incode.com/ecosystem-workforce/tines
+[kora]: https://developers.korapay.com/docs/za-said
+[kora-sandbox]: https://developers.korapay.com/docs/testing-identity-on-sandbox
 [omnicheck]: https://www.omnicheck.co.za/developer
 [omnicheck-id]: https://www.omnicheck.co.za/id-verification
+[prembly]: https://docs.prembly.com/guides/products/verification/kyc
+[prembly-sandbox]: https://docs.prembly.com/api-reference/sandbox
+[smile-documents]: https://docs.usesmileid.com/id-coverage/verify-with-document/africa
 [smile]: https://docs.usesmileid.com/id-coverage/verify-with-id-number/south-africa
 [smile-sandbox]: https://docs.usesmileid.com/developer-resources/essentials/testing-in-sandbox
+[sumsub]: https://docs.sumsub.com/docs/south-africa
+[sumsub-sandbox]: https://docs.sumsub.com/docs/test-in-sandbox
 [verifynow]: https://www.verifynow.co.za/api-docs
+[youverify]: https://doc.youverify.co/resources/coverage
+[youverify-sandbox]: https://doc.youverify.co/get-started/quickstart
 [payshap]: https://www.resbank.co.za/content/dam/sarb/publications/media-releases/2023/payshap-/Press%20release%20on%20the%20launch%20of%20Payshap%20-%20a%20digital%20payment%20service.pdf
 [psmb]: https://www.resbank.co.za/en/home/what-we-do/payments-and-settlements/psmb
 [credit]: https://pasa.org.za/about-payments/introduction-to-payments/credit-payments/
