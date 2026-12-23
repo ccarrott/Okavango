@@ -35,8 +35,8 @@ URL = re.compile(r"https?://[^\s<>\")\]]+")
 # NIN and BVN are 11 digits, South African IDs 13, Omang 9, cards up to 19.
 # Shorter IDs (Kenya: 7-8) look like dates and amounts, so reviewers check those.
 LONG_NUMBER = re.compile(r"(?<![A-Za-z0-9])\d{9,19}(?![A-Za-z0-9])")
-# +234 000 000 0000 style, for the countries we cover (NG, KE, ZA, BW, UG).
-PHONE = re.compile(r"\+(?:234|254|27|267|256)(?:[ ()-]{0,2}\d){7,10}(?!\d)")
+# +234 000 000 0000 style, for the countries we cover (NG, KE, ZA, BW, UG, GH).
+PHONE = re.compile(r"\+(?:234|254|27|267|256|233)(?:[ ()-]{0,2}\d){7,10}(?!\d)")
 
 
 def is_fake(digits):
@@ -56,7 +56,7 @@ def check_line(line, allowed=frozenset(), placeholders=True):
     text = URL.sub(" ", line)  # source links often contain long numbers
     for match in PHONE.finditer(text):
         digits = re.sub(r"\D", "", match.group())
-        local = re.sub(r"^(?:234|254|267|256|27)", "", digits)
+        local = re.sub(r"^(?:234|254|267|256|233|27)", "", digits)
         if not (is_fake(local) or digits in allowed):
             problems.append("looks like a real phone number, use a fake one")
             break

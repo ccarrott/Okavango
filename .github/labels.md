@@ -16,6 +16,8 @@ Create these under **Issues → Labels → New label** (the colours are suggesti
 | `country:ke` | `#bb0000` | Kenya |
 | `country:za` | `#ffb612` | South Africa |
 | `country:bw` | `#75aadb` | Botswana |
+| `country:ug` | `#fcdc04` | Uganda |
+| `country:gh` | `#006b3f` | Ghana |
 | `area:kyc` | `#5319e7` | Identity verification |
 | `area:payments` | `#0052cc` | Payments and payouts |
 | `area:compliance` | `#fbca04` | Regulation and data protection |

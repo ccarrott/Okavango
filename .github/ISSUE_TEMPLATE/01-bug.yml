@@ -17,6 +17,8 @@ body:
         - Kenya (ke)
         - South Africa (za)
         - Botswana (bw)
+        - Uganda (ug)
+        - Ghana (gh)
         - Not country-specific
     validations:
       required: true

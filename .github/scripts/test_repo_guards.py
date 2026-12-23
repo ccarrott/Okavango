@@ -19,6 +19,8 @@ class RepoGuards(unittest.TestCase):
     def test_flags_phone_numbers(self):
         self.assertTrue(check_line("+234 " + "803 " + "482 0551"))
         self.assertTrue(check_line("+27" + "8248" + "20551"))
+        self.assertTrue(check_line("+256 " + "772 " + "482 055"))
+        self.assertTrue(check_line("+233 " + "244 " + "482 055"))
 
     def test_flags_secrets(self):
         for value in ("sk" + "_live_" + "a1B2" * 6, "ghp" + "_" + "a1B2" * 9, "AKIA" + "A1B2" * 4):
@@ -29,7 +31,7 @@ class RepoGuards(unittest.TestCase):
         self.assertFalse(check_line("github.com/ORG_NAME", placeholders=False))
 
     def test_allows_fake_values(self):
-        for value in ("00000000000", "1111111111111", "12345678901", "+234 000 000 0000"):
+        for value in ("00000000000", "1111111111111", "12345678901", "+234 000 000 0000", "+256 000 000 000", "+233 000 000 000"):
             self.assertEqual(check_line(value), [], value)
 
     def test_allows_links_dates_and_short_numbers(self):

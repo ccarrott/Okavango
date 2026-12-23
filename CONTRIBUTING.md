@@ -119,7 +119,7 @@ If you accidentally commit something sensitive, tell a maintainer **privately** 
 |---|---|
 | `good first issue` | Small and well-scoped, great for your first PR |
 | `help wanted` | Maintainers would love someone to pick this up |
-| `country:ng` / `ke` / `za` / `bw` | Which country it touches |
+| `country:ng` / `ke` / `za` / `bw` / `ug` / `gh` | Which country it touches |
 | `area:kyc` / `area:payments` / `area:compliance` | Which part of the project |
 | `needs-source` | A claim is missing an official source |
 | `blocked` | Waiting on a decision or another issue |

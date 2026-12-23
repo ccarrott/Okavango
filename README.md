@@ -10,7 +10,7 @@ okavango is an open-source toolkit that puts one clean interface in front of the
 
 ## Status
 
-🌱 **Early days.** We're scoping the first four countries:
+🌱 **Early days.** We're scoping the first six countries:
 
 | Country | Code | Focus | Folder |
 |---|---|---|---|
@@ -18,6 +18,8 @@ okavango is an open-source toolkit that puts one clean interface in front of the
 | 🇰🇪 Kenya | `ke` | ID formats, verification providers, mobile money | [`countries/ke`](countries/ke) |
 | 🇿🇦 South Africa | `za` | ID formats, verification providers, payment rails | [`countries/za`](countries/za) |
 | 🇧🇼 Botswana | `bw` | ID formats, verification providers, payment rails | [`countries/bw`](countries/bw) |
+| 🇺🇬 Uganda | `ug` | ID formats, verification providers, mobile money | [`countries/ug`](countries/ug) |
+| 🇬🇭 Ghana | `gh` | ID formats, verification providers, payment rails | [`countries/gh`](countries/gh) |
 
 Want your country added? [Open a "New country" issue](../../issues/new/choose).
 
@@ -33,7 +35,9 @@ your app ──► okavango (one interface)
                  ├── countries/ng ──► NG providers
                  ├── countries/ke ──► KE providers
                  ├── countries/za ──► ZA providers
-                 └── countries/bw ──► BW providers
+                 ├── countries/bw ──► BW providers
+                 ├── countries/ug ──► UG providers
+                 └── countries/gh ──► GH providers
 ```
 
 > **Stack:** still open. Propose and vote in [Discussions](../../discussions) before we write the core.

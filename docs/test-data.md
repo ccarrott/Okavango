@@ -18,7 +18,9 @@ Use values that satisfy format or regex checks while unmistakably belonging to n
 | Names | `Test User`, `Jane Example` | Avoid real colleagues, public figures, or personal names. |
 | Nigerian NIN / BVN (11 digits) | `00000000000` | Use repeated zeros or clearly synthetic sequences; never copy a real issued number. |
 | Kenyan / SA / BW ID numbers | `00000000`, `0000000000000` | Use repeated-digit or incrementing sequences (CI runs `.github/scripts/repo_guards.py` to block realistic IDs); if a checksummed dummy value must be committed, add it to `.github/guard-allowlist.txt`. |
-| Phone numbers | `+2340000000000`, `+254000000000` | Use all-zero subscriber digits or officially reserved test ranges; never use a working number. |
+| Ugandan NIN (14 letters/digits), national ID card number (9 digits), TIN (10 digits) | `00000000000000`, `000000000`, `0000000000` | Formats from [`countries/ug`](../countries/ug/README.md); the NIN length is provider-documented, not official, so keep validators permissive. |
+| Ghana Card PIN | `GHA-000000000-0` | Format from [`countries/gh`](../countries/gh/README.md): `GHA-` plus 9 digits plus a checksum character. The checksum algorithm is not published, so this all-zero example will not pass a real checksum check; generate checksummed fakes in test code instead. |
+| Phone numbers | `+2340000000000`, `+254000000000`, `+256000000000`, `+233000000000` | Use all-zero subscriber digits or officially reserved test ranges; never use a working number. |
 | API keys / webhook secrets | `fake_test_key_000000`, `whsec_fake_example_only` | Prefix with `fake_` so secret scanners and reviewers immediately recognize them as dummy values. |
 | Documents & selfies | Blank placeholder PNG/SVG with `FAKE TEST` text | Never upload photos of real ID cards, passports, or faces. |
 

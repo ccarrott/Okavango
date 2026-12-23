@@ -12,7 +12,7 @@ body:
     id: country
     attributes:
       label: Country and ISO code
-      placeholder: e.g. Ghana (gh)
+      placeholder: e.g. Rwanda (rw)
     validations:
       required: true
   - type: dropdown

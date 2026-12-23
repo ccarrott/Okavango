@@ -24,6 +24,8 @@ body:
         - label: Kenya (ke)
         - label: South Africa (za)
         - label: Botswana (bw)
+        - label: Uganda (ug)
+        - label: Ghana (gh)
   - type: dropdown
     id: type
     attributes:

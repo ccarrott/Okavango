@@ -6,7 +6,7 @@ Closes #
 
 ## Country / area
 
-- [ ] 🇳🇬 ng  - [ ] 🇰🇪 ke  - [ ] 🇿🇦 za  - [ ] 🇧🇼 bw  - [ ] Not country-specific
+- [ ] 🇳🇬 ng  - [ ] 🇰🇪 ke  - [ ] 🇿🇦 za  - [ ] 🇧🇼 bw  - [ ] 🇺🇬 ug  - [ ] 🇬🇭 gh  - [ ] Not country-specific
 - [ ] KYC  - [ ] Payments  - [ ] Compliance docs  - [ ] Tooling
 
 ## How was it tested?
