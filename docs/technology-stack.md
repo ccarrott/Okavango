@@ -6,7 +6,7 @@ Checked on 2026-12-22. *Opinion* marks judgement. *Tested* marks something we ra
 
 ## In short
 
-- **All four languages can do this job.** Smile ID, Didit and Dojah have [SDKs for all of them](#comparison).
+- **All five languages can do this job.** Smile ID, Didit and Dojah have [SDKs for the first four](#comparison). Rust would call them over plain HTTP.
 - **The hard part is the promise to store nothing.** We [tested a way to keep it](#storing-nothing-while-waiting-for-a-result), including against one provider's sandbox.
 - **Suggestion:** TypeScript with Hono first, Python with FastAPI second. [Why](#suggestion).
 
@@ -27,50 +27,52 @@ Some checks answer at once, such as [Dojah's South African lookup][dojah-za]. Th
 
 ## Comparison
 
-| Criterion | TypeScript (Node.js) | Python | PHP | Go |
-|---|---|---|---|---|
-| Developer familiarity and onboarding | Unknown for our group | Unknown for our group | Unknown for our group | Unknown for our group |
-| HTTP APIs and OpenAPI support | [Hono][hono-openapi] writes the contract from the routes. So does [Fastify][fastify-swagger] | [FastAPI][fastapi-features] writes it, [webhooks included][fastapi-webhooks] | [API Platform][api-platform] writes it. Laravel needs an add-on such as [Scramble][scramble] | [Huma][huma] writes it |
-| Validation and type safety | Zod checks input. The compiler checks types. Node.js runs TypeScript but [doesn't check types][node-ts], so CI must run the compiler | [Pydantic][pydantic] checks input. [mypy][mypy] checks types, as a separate tool | [Laravel][laravel-validation] checks input. [PHPStan][phpstan] checks types, as a separate tool | The compiler checks types. Huma checks input |
-| Provider SDKs / HTTP integrations | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] |
-| Async verification and webhooks | HMAC and [encryption][node-crypto] built in | HMAC built in. Encryption needs [a package][py-crypto] | HMAC built in. Encryption through [the OpenSSL extension][php-crypto] | HMAC and [encryption][go-crypto] built in |
-| Security and dependency maintenance | 8 packages with Hono, 56 with Fastify (*Tested*). Version 26 supported until [April 2029][node-releases] | 20 packages (*Tested*). Version 3.15 supported until [October 2031][py-versions] | 79 packages with Laravel and Scramble (*Tested*). Version 8.6 gets security fixes until [December 2030][php-versions] | 1 package (*Tested*). A version is supported until [two newer ones exist][go-releases] |
-| Tests, CI and documentation | [Test runner][node-test] built in | [Test client][fastapi-testing] in FastAPI, used with pytest | [Pest and PHPUnit][laravel-testing] come with Laravel | [Testing][go-testing] built in |
-| Deployment, operating costs and portability | See [hosting](#hosting) | See [hosting](#hosting) | See [hosting](#hosting) | See [hosting](#hosting) |
-| Overall trade-offs | *Opinion:* catches many mistakes with few packages. Needs an extra linter to do it | *Opinion:* very good API tools. The default error message must be changed | *Opinion:* catches the most without an extra linter, if functions are marked. Brings the most packages | *Opinion:* the fewest packages. Its checker caught the fewest mistakes |
+| Criterion | TypeScript (Node.js) | Python | PHP | Go | Rust |
+|---|---|---|---|---|---|
+| Developer familiarity and onboarding | Unknown for our group | Unknown for our group | Unknown for our group | Unknown for our group | Unknown for our group |
+| HTTP APIs and OpenAPI support | [Hono][hono-openapi] writes the contract from the routes. So does [Fastify][fastify-swagger] | [FastAPI][fastapi-features] writes it, [webhooks included][fastapi-webhooks] | [API Platform][api-platform] writes it. Laravel needs an add-on such as [Scramble][scramble] | [Huma][huma] writes it | [utoipa][utoipa] writes the contract from annotated [axum][axum] routes |
+| Validation and type safety | Zod checks input. The compiler checks types. Node.js runs TypeScript but [doesn't check types][node-ts], so CI must run the compiler | [Pydantic][pydantic] checks input. [mypy][mypy] checks types, as a separate tool | [Laravel][laravel-validation] checks input. [PHPStan][phpstan] checks types, as a separate tool | The compiler checks types. Huma checks input | The compiler checks types and serde checks the shape. Format rules need hand-written checks or a crate: utoipa only describes them |
+| Provider SDKs / HTTP integrations | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | [Smile ID][smile-sdks], [Didit][didit-sdks], [Dojah][dojah-sdks] | No Didit SDK. Smile ID has [a crate it says is not released yet][smile-rust]. We found no Dojah one |
+| Async verification and webhooks | HMAC and [encryption][node-crypto] built in | HMAC built in. Encryption needs [a package][py-crypto] | HMAC built in. Encryption through [the OpenSSL extension][php-crypto] | HMAC and [encryption][go-crypto] built in | [HMAC][rust-hmac] and [encryption][rust-aes] through crates |
+| Security and dependency maintenance | 8 packages with Hono, 56 with Fastify (*Tested*). Version 26 supported until [April 2029][node-releases] | 20 packages (*Tested*). Version 3.15 supported until [October 2031][py-versions] | 79 packages with Laravel and Scramble (*Tested*). Version 8.6 gets security fixes until [December 2030][php-versions] | 1 package (*Tested*). A version is supported until [two newer ones exist][go-releases] | 54 crates for the example, 135 with an HTTP client and encryption (*Tested*). Only the [newest stable release][rust-security] gets security fixes, and one ships [every six weeks][rust-releases] |
+| Tests, CI and documentation | [Test runner][node-test] built in | [Test client][fastapi-testing] in FastAPI, used with pytest | [Pest and PHPUnit][laravel-testing] come with Laravel | [Testing][go-testing] built in | `cargo test` built in |
+| Deployment, operating costs and portability | See [hosting](#hosting) | See [hosting](#hosting) | See [hosting](#hosting) | See [hosting](#hosting) | See [hosting](#hosting) |
+| Overall trade-offs | *Opinion:* catches many mistakes with few packages. Needs an extra linter to do it | *Opinion:* very good API tools. The default error message must be changed | *Opinion:* catches the most without an extra linter, if functions are marked. Brings the most packages | *Opinion:* the fewest packages. Its checker caught the fewest mistakes | *Opinion:* catches a lot without an extra linter. No provider SDK to lean on, and the default error message must be changed |
 
-Each has a tool that finds unsafe packages: `npm audit`, [pip-audit][pip-audit], [`composer audit`][composer] and [govulncheck][govulncheck]. GitHub's [Dependabot][dependabot] can propose updates for all four.
+Each has a tool that finds unsafe packages: `npm audit`, [pip-audit][pip-audit], [`composer audit`][composer], [govulncheck][govulncheck] and [`cargo audit`][cargo-audit]. GitHub's [Dependabot][dependabot] can propose updates for all five.
 
-**Other candidates.** Rust, or anything else, is welcome as a new column with the same nine rows.
+**The Rust column** has a runnable [example of the project structure](stack-research/rust/README.md). Anything else is welcome as a new column with the same nine rows.
 
 ### Which language catches mistakes?
 
 Many of us build with AI, so people will often review code they did not write. We wrote the same small piece of code in each language, then made the same nine mistakes one at a time. "Yes" means the usual checker found it. "Linter" means only an extra linter did: typescript-eslint for TypeScript and golangci-lint for Go, both with stricter rules switched on.
 
-| Mistake (*Tested*) | TypeScript | Python | PHP | Go |
-|---|---|---|---|---|
-| Misspelt field | Yes | Yes | Yes | Yes |
-| Forgotten status | Yes | Yes | Yes | Linter |
-| Missing customer not checked | Yes | Yes | Yes | No |
-| ID number sent as a number, not text | Yes | Yes | Yes | Yes |
-| Failed delivery ignored | Linter | Yes | Yes, if the function is marked `#[\NoDiscard]` | Linter |
-| Required field left out | Yes | Yes | Yes | Linter |
-| Status that does not exist | Yes | Yes | Yes | No |
-| ID number and reference swapped | No | No | No | No |
-| Provider's answer not checked | Linter | No | Yes | No |
-| **Found by the usual checker** | **6 of 9** | **7 of 9** | **8 of 9** | **2 of 9** |
-| **Found with the extra linter** | **8 of 9** | None used | None used | **5 of 9** |
+| Mistake (*Tested*) | TypeScript | Python | PHP | Go | Rust |
+|---|---|---|---|---|---|
+| Misspelt field | Yes | Yes | Yes | Yes | Yes |
+| Forgotten status | Yes | Yes | Yes | Linter | Yes |
+| Missing customer not checked | Yes | Yes | Yes | No | Yes |
+| ID number sent as a number, not text | Yes | Yes | Yes | Yes | Yes |
+| Failed delivery ignored | Linter | Yes | Yes, if the function is marked `#[\NoDiscard]` | Linter | Yes, with warnings treated as errors |
+| Required field left out | Yes | Yes | Yes | Linter | Yes |
+| Status that does not exist | Yes | Yes | Yes | No | Yes |
+| ID number and reference swapped | No | No | No | No | No |
+| Provider's answer not checked | Linter | No | Yes | No | Not comparable ‡ |
+| **Found by the usual checker** | **6 of 9** | **7 of 9** | **8 of 9** | **2 of 9** | **7 of 8** (6 of 8 if warnings are allowed) |
+| **Found with the extra linter** | **8 of 9** | None used | None used | **5 of 9** | **7 of 8** with Clippy pedantic |
+
+‡ In Rust the one-line way to read an answer, with serde, still checks it while running, so the mistake could not be written the same way. Do not compare Rust's score "of 8" directly with the others "of 9". Every language misses the swap because the test passes both values as plain text. Giving each its own type lets the checker catch it: a branded type in TypeScript, `NewType` in Python, a defined type in Go or a newtype in Rust, as the [example](stack-research/rust/README.md) does. We tried the first three in small separate tests (TypeScript 7, mypy 2.5 and `go vet`), not in PHP.
 
 This is a small test with mistakes we chose, so treat 7 and 8 as equal. No checker replaces tests or a careful reviewer.
 
 ### Hosting
 
-| | TypeScript with Hono | Python with FastAPI | PHP with Laravel | Go with Huma |
-|---|---|---|---|---|
-| Google Cloud Run | [Yes][cloudrun] | [Yes][cloudrun-fastapi] | [Yes, up to PHP 8.5][cloudrun-php] | [Yes][cloudrun-go] |
-| AWS Lambda, [web functions][lambda-web] (ordinary web servers) | [Yes, with an official sample][lambda-web-samples] | [Python 3.15 in preview][lambda-web-runtimes], not for production yet | [Not listed][lambda-web-runtimes] | [Not listed][lambda-web-runtimes] |
-| AWS Lambda, event functions | [Yes, with an adapter][hono-lambda] | [Yes, with an adapter][lambda-adapter] | [Yes, with an adapter][lambda-adapter] | [Yes][lambda-go], with an adapter for web requests |
-| Cloudflare Workers | [Yes][workers-hono] | [Yes][workers-fastapi] | [Not listed][workers] | [Only as WebAssembly][workers] |
+| | TypeScript with Hono | Python with FastAPI | PHP with Laravel | Go with Huma | Rust with axum |
+|---|---|---|---|---|---|
+| Google Cloud Run | [Yes][cloudrun] | [Yes][cloudrun-fastapi] | [Yes, up to PHP 8.5][cloudrun-php] | [Yes][cloudrun-go] | [Yes, as a container][cloudrun-container] |
+| AWS Lambda, [web functions][lambda-web] (ordinary web servers) | [Yes, with an official sample][lambda-web-samples] | [Python 3.15 in preview][lambda-web-runtimes], not for production yet | [Not listed][lambda-web-runtimes] | [Not listed][lambda-web-runtimes] | [Not listed][lambda-web-runtimes] |
+| AWS Lambda, event functions | [Yes, with an adapter][hono-lambda] | [Yes, with an adapter][lambda-adapter] | [Yes, with an adapter][lambda-adapter] | [Yes][lambda-go], with an adapter for web requests | [Yes][lambda-rust] |
+| Cloudflare Workers | [Yes][workers-hono] | [Yes][workers-fastapi] | [Not listed][workers] | [Only as WebAssembly][workers] | [Yes, as WebAssembly][workers-rust]; not every crate builds there |
 
 "Not listed" means the host's page doesn't offer it, not that it is impossible. We read these pages but have not deployed to any of them.
 
@@ -86,23 +88,23 @@ The steps are the same everywhere:
 4. If the answer comes later, the core gives the app a [sealed receipt](#storing-nothing-while-waiting-for-a-result). It then receives the provider's webhook, proves it, and sends a signed one to the app.
 5. Reading a status may be retried. A new check may not.
 
-| | TypeScript (Node.js) | Python | PHP | Go |
-|---|---|---|---|---|
-| Web framework | Hono 5 | FastAPI 0.168 | Laravel 13 | Huma 2 |
-| API contract | `@hono/zod-openapi` 1 | Built in | Scramble 0.13 | Built in |
-| Calling providers | `fetch`, built in | HTTPX 0.29 | Laravel HTTP client | `net/http`, built in |
-| Signing webhooks | `node:crypto` | `hmac` | `hash_hmac` | `crypto/hmac` |
-| Sealing | `node:crypto` | `cryptography` 51 | `openssl_encrypt` | `crypto/cipher` |
-| Checks in CI | TypeScript 7, and typescript-eslint 8 with TypeScript 6 | mypy 2 | PHPStan 2 | `go vet` and golangci-lint 2 |
-| Main limitation | The linter [doesn't support TypeScript 7 yet][ts-eslint] | FastAPI's default error message can leak an ID number (*Tested*) | Usual background jobs [save the job in a queue][laravel-queues], which here could hold an ID number | Several mistakes pass its checkers |
+| | TypeScript (Node.js) | Python | PHP | Go | Rust |
+|---|---|---|---|---|---|
+| Web framework | Hono 5 | FastAPI 0.168 | Laravel 13 | Huma 2 | axum 0.8 |
+| API contract | `@hono/zod-openapi` 1 | Built in | Scramble 0.13 | Built in | `utoipa` 6 with `utoipa-axum` |
+| Calling providers | `fetch`, built in | HTTPX 0.29 | Laravel HTTP client | `net/http`, built in | reqwest 0.13 |
+| Signing webhooks | `node:crypto` | `hmac` | `hash_hmac` | `crypto/hmac` | `hmac` 0.13 with `sha2` |
+| Sealing | `node:crypto` | `cryptography` 51 | `openssl_encrypt` | `crypto/cipher` | `aes-gcm` 0.11 |
+| Checks in CI | TypeScript 7, and typescript-eslint 8 with TypeScript 6 | mypy 2 | PHPStan 2 | `go vet` and golangci-lint 2 | `cargo clippy` |
+| Main limitation | The linter [doesn't support TypeScript 7 yet][ts-eslint] | FastAPI's default error message can leak an ID number (*Tested*) | Usual background jobs [save the job in a queue][laravel-queues], which here could hold an ID number | Several mistakes pass its checkers | axum's default error message can leak an ID number (*Tested*) |
 
 Versions were current on 2026-12-22 and will date quickly. TypeScript 7 is the newest, but the linter needs 6.
 
-*Tested:* we ran a small Hono service and a small FastAPI service. Both accepted a good request, refused five bad ones, and wrote an OpenAPI 3.1 contract that includes the webhook. We did not run Laravel or Huma services.
+*Tested:* we ran a small Hono service and a small FastAPI service. Both accepted a good request, refused five bad ones, and wrote an OpenAPI 3.1 contract that includes the webhook. We did not run Laravel or Huma services. The [Rust example](stack-research/rust/README.md), tested on 2026-12-23, accepts a good request, refuses bad ones and writes an OpenAPI 3.1 contract without the webhook.
 
 *Opinion:* start with plain HTTP calls to providers instead of their SDKs. It keeps the core small and makes every adapter look alike.
 
-For signed webhooks to apps, [Standard Webhooks][standard-webhooks] is an open format with code for all four languages.
+For signed webhooks to apps, [Standard Webhooks][standard-webhooks] is an open format with code for the first four languages and [Rust][standard-webhooks-rust].
 
 ## Storing nothing while waiting for a result
 
@@ -145,6 +147,7 @@ Most systems save a request so they can retry it, and keep a table that says who
 
 - **Python:** close behind, with 7 of 9 and very good API tools. Two things need care: the default error message, and Lambda, where it needs an adapter or a preview version. If the group prefers Python, it is a good choice.
 - **PHP:** the best checker in our test. It brings the most packages and has fewer hosting options.
+- **Rust:** no released provider SDK that we found, so we would write and maintain request signing ourselves. It is worth a spike if several of us write it.
 - **Go:** the fewest packages by far. Its checkers caught 5 of 9, which matters if AI writes much of the code.
 
 **What would change this:** the group's own experience. We have not asked, and a language people know well can matter more than anything on this page.
@@ -172,8 +175,21 @@ Most systems save a request so they can retry it, and keep a table that says who
 | Part | By |
 |---|---|
 | First comparison and tests | @ccarrott, with AI help |
+| Rust column and example | @coleRodneyMigisha, with AI help. @ccarrott got the same mistake and package counts in their own tests on Windows |
 
 [smile-sdks]: https://docs.usesmileid.com/developer-resources/sdks/server-side
+[utoipa]: https://docs.rs/utoipa/latest/utoipa/
+[axum]: https://docs.rs/axum/latest/axum/
+[smile-rust]: https://crates.io/crates/usesmileid
+[rust-hmac]: https://docs.rs/hmac
+[rust-aes]: https://docs.rs/aes-gcm
+[rust-security]: https://www.rust-lang.org/policies/security
+[rust-releases]: https://doc.rust-lang.org/book/appendix-07-nightly-rust.html
+[cargo-audit]: https://github.com/rustsec/rustsec/tree/main/cargo-audit
+[cloudrun-container]: https://docs.cloud.google.com/run/docs/container-contract
+[lambda-rust]: https://docs.aws.amazon.com/lambda/latest/dg/lambda-rust.html
+[workers-rust]: https://developers.cloudflare.com/workers/languages/rust/
+[standard-webhooks-rust]: https://github.com/standard-webhooks/standard-webhooks/tree/main/libraries/rust
 [smile-errors]: https://docs.usesmileid.com/developer-resources/sdks/server-side/error-handling
 [smile-webhooks]: https://docs.usesmileid.com/developer-resources/essentials/verification-webhooks/receive-webhooks
 [smile-payload]: https://docs.usesmileid.com/developer-resources/essentials/verification-webhooks/webhook-types/enhanced-kyc

@@ -64,6 +64,18 @@ chore: add lint workflow
 - Link the issue: `Closes #12`.
 - Make sure checks pass.
 
+### Provider research PRs only
+
+For new or revised KYC/payment provider research, use the [provider research PR template](.github/PULL_REQUEST_TEMPLATE/provider_research.md). Ordinary code, documentation, compliance and tooling PRs use the default template unless they also change provider research.
+
+On the GitHub compare page, append `?quick_pull=1&template=provider_research.md` to the compare URL (or `&template=provider_research.md` if it already has query parameters). For example, for a fork, replace `YOUR-USERNAME` and `YOUR-BRANCH` in:
+
+```text
+https://github.com/okavang0/Okavango/compare/main...YOUR-USERNAME:YOUR-BRANCH?quick_pull=1&template=provider_research.md
+```
+
+If a PR is already open or the default template appears, copy the provider research checklist from the dedicated template into its description. Request review from each affected country lead; explain non-applicable or unresolved items. The checklist is not required for unrelated PRs.
+
 ## Review and merge rules
 
 - `main` is protected: nothing lands without a PR and **1 approving review**.
@@ -72,27 +84,47 @@ chore: add lint workflow
 - Reviewers aim to respond within **3 days**. Ping in the PR if it has been longer.
 - Be kind in reviews. Critique the code, not the person.
 
+## Changelog updates
+
+The [project changelog](CHANGELOG.md) lists merged work. The **Prepare changelog update** workflow runs after changes to `main` (excluding changelog-only pushes), daily at 08:00 WAT, or manually from [Actions](https://github.com/okavang0/Okavango/actions). It reads merged PRs targeting `main`, preserves existing entries, and records new PR titles, dates, links and authors. Changelog-only PRs are intentionally omitted to avoid feedback loops; issue creation, direct commits and proposals are not automatically recorded.
+
+The workflow respects the organization restriction on Actions creating or approving PRs:
+
+1. After a run with new entries, use the [automation branch compare link](https://github.com/okavang0/Okavango/compare/main...automation/changelog?expand=1) from the job summary to open a normal PR, or review the existing PR for that branch.
+2. If branch publishing is unavailable, download the `changelog` artifact from the completed run, replace `CHANGELOG.md` on a fresh branch based on `main`, review the diff and open a PR manually.
+3. Review the generated titles and context, ensure CI passes and merge through the usual process. Do not give the bot bypass or PR-approval permissions.
+
+The `automation/changelog` branch is reserved for generated changes: do not edit it by hand. New runs may replace its bot-only commits with a fresh snapshot of `main`; the workflow refuses to replace non-bot or non-changelog commits and uses a push lease to protect concurrent edits. Download the artifact instead if a branch contains manual work. No step pushes to `main` or creates, approves or merges a PR.
+
 ## Country contributions: the evidence rule
 
-Anything stating a fact about a country (an ID format, a regulator rule, a provider's API) **must link a source**, ideally the official issuer, regulator or provider documentation. Unsourced claims won't be merged. If sources disagree, say so in the PR.
+Anything stating a fact about a country (an ID format, a regulator rule, a provider's API) **must link a source**, ideally the official issuer, regulator or provider documentation. Unsourced claims won't be merged as facts. If evidence is missing or sources disagree, record the uncertainty explicitly as an open question rather than presenting it as a verified rule.
 
-## Adding a country to `docs/providers.md`
+## Country status changes
 
-Add the new country at the end of the file, using the headings below. Put the country's name in every heading, because the Markdown check fails if two headings in a file are the same.
+Before proposing a milestone change, follow the [country status and Spec done policy](MAINTAINERS.md#country-status-and-specification-completion). Open a focused PR with the applicable checklist and evidence in its description, link existing tracking issues, and request review from the relevant country lead or responsible maintainer. Use the normal review and merge process; a merged research PR alone does not change a country's status.
+
+## Country provider research
+
+Update `countries/<code>/providers.md` for the affected country instead of adding provider tables to `docs/providers.md`. The [provider index](docs/providers.md) links to the country files; update it only when adding an approved country or when its baseline status changes.
+
+When opening a PR, update the relevant country README summary if it changes, and request review from the affected country lead. Keep country-specific PRs focused on one country where practical. Shared provider research may touch multiple country files; request review from every affected country lead. The existing country CODEOWNERS rules apply to these paths.
+
+For an approved new country, create its `countries/<code>/providers.md` using:
 
 ```markdown
-## <Country> (`<code>`)
+# <Country> (`<code>`)
 
-### <Country> KYC / ID verification providers
+## <Country> KYC / ID verification providers
 
-### <Country> Payment / payout providers
+## <Country> Payment / payout providers
 
-### <Country> Notes
+## <Country> Notes
 
-### <Country> Open questions
+## <Country> Open questions
 ```
 
-Replace `<Country>` with the country's name and `<code>` with its two-letter code, the same one used for its folder in `countries/`.
+Use the same two-letter code as the country folder. Include official sources, supported IDs or rails, sandbox and signup requirements, solo-developer eligibility and unresolved gaps. Do not repeat factual tables in the index.
 
 ## Data and secrets: hard rules
 
@@ -109,9 +141,10 @@ If you accidentally commit something sensitive, tell a maintainer **privately** 
 ## Issues
 
 - **Bug?** Use the Bug report form.
-- **New country or ID type?** Use the New country / ID type form.
+- **New country?** Use the [New country / ID type form](../../issues/new/choose) or start a [Discussion](../../discussions). Check for an existing request first. Maintainers link both locations and follow the [new-country decision process](MAINTAINERS.md#new-country-requests) before approving roadmap expansion.
+- **New ID type or payment rail for an existing country?** Use the New country / ID type form.
 - **Provider integration?** Use the Provider request form.
-- **Idea or question?** Use [Discussions](../../discussions) instead.
+- **General idea or question?** Use [Discussions](../../discussions) instead.
 
 ## Labels you'll see
 

@@ -31,6 +31,8 @@ Sources were checked on 2026-12-22.
 
 ## 2. Verification providers
 
+See [Ghana provider research](providers.md) for the detailed research workstream and its status.
+
 | Provider | ID types covered | Sandbox? | Docs |
 |---|---|---|---|
 | | | | |

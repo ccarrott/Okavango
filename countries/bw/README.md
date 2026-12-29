@@ -18,6 +18,8 @@ Every fact on this page needs a source link. Unsourced lines get the `needs-sour
 
 ## 2. Verification providers
 
+See [Botswana provider research](providers.md) for the detailed research workstream and its status.
+
 | Provider | ID types covered | Sandbox? | Docs |
 |---|---|---|---|
 | | | | |

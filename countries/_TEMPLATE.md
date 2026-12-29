@@ -1,9 +1,11 @@
 # COUNTRY_NAME (`xx`)
 
-> **Status:** 🔴 not started · 🟡 researching · 🟢 spec done · ✅ validators + adapters shipped
+> **Status:** 🔴 not started · 🟡 researching · 🟢 spec done · 🔵 implementing · ✅ validators + adapters shipped
 > **Lead:** TBD
 
-Every fact on this page needs a source link. Unsourced lines get the `needs-source` label.
+Every fact on this page needs a source link. Unsourced or unverified details must be marked `needs-source` and treated as open questions, not confirmed facts.
+
+Bold the current status. Before proposing a status change, use the [country status definitions and Spec done acceptance checklist](../MAINTAINERS.md#country-status-and-specification-completion) and record the completed checklist and evidence in the PR. The maintainer policy is authoritative.
 
 ## 1. ID types
 
@@ -32,5 +34,7 @@ Every fact on this page needs a source link. Unsourced lines get the `needs-sour
 - **Sources:**
 
 ## 5. Open questions
+
+<!-- For each unresolved gap: describe the uncertainty, link its tracking issue, classify its impact on Spec done, and note any implementation work it blocks. See the maintainer policy above. -->
 
 -

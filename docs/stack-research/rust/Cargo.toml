@@ -1,0 +1,27 @@
+# An example of how a Rust backend could be laid out. Research code, not the product.
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/providers", "crates/api"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+okavango-core = { path = "crates/core" }
+okavango-providers = { path = "crates/providers" }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+tower = { version = "0.5", features = ["util"] }
+utoipa = "6"
+utoipa-axum = "0.3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }

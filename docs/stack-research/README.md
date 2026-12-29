@@ -95,6 +95,10 @@ We installed each set and counted every package it brought in, without the check
 
 These sets don't do exactly the same amount. Laravel, for example, includes many things we may never use.
 
+## Rust
+
+The Rust example, its mistake test and how to run them are in [rust/](rust/README.md). `cargo tree` counted 54 crates for the example and 135 after adding `reqwest` (with `json`), `hmac`, `sha2` and `aes-gcm`, on Linux, not counting our own crates.
+
 ## Mock services
 
 ```sh

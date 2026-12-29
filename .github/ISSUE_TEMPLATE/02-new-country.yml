@@ -6,6 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
+        For a whole new country, you may start here or in [Discussions](https://github.com/okavang0/Okavango/discussions). Check for an existing request first and link it rather than duplicating it.
+        Maintainers coordinate the tracking issue and Discussion, and follow the [new-country decision process](https://github.com/okavang0/Okavango/blob/main/MAINTAINERS.md#new-country-requests) before adding the country to the roadmap.
+
         Every fact here needs a **source link**, preferably the official issuer, regulator or provider docs.
         ⚠️ Don't include real ID numbers. Describe the *format* only.
   - type: input

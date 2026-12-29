@@ -1,0 +1,140 @@
+name: Prepare changelog update
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - CHANGELOG.md
+  schedule:
+    # 08:00 WAT (UTC+1)
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: changelog-preparation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.generate.outputs.changed }}
+      base: ${{ steps.generate.outputs.base }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Generate changelog and validate
+        id: generate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/changelog"
+          python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/update_changelog.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --input CHANGELOG.md \
+            --output "$RUNNER_TEMP/changelog/CHANGELOG.md"
+          if cmp -s CHANGELOG.md "$RUNNER_TEMP/changelog/CHANGELOG.md"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No unrecorded merged pull requests." >> "$GITHUB_STEP_SUMMARY"
+          else
+            cp "$RUNNER_TEMP/changelog/CHANGELOG.md" CHANGELOG.md
+            python3 .github/scripts/repo_guards.py
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save verified changelog for manual review
+        if: steps.generate.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: changelog
+          path: ${{ runner.temp }}/changelog/CHANGELOG.md
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Show artifact fallback
+        if: steps.generate.outputs.changed == 'true'
+        run: echo "Download the changelog artifact if the branch update is unavailable." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.generate.outputs.base }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog
+          path: ${{ runner.temp }}/changelog
+
+      - name: Prepare automation branch (never main)
+        id: publish
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=automation/changelog
+          ref="refs/heads/$branch"
+          bot_email='41898282+github-actions[bot]@users.noreply.github.com'
+
+          # Refuse to publish an older snapshot over a newer main.
+          latest=$(git ls-remote --heads origin refs/heads/main | cut -f1)
+          [[ "$latest" == "$(git rev-parse HEAD)" ]] || {
+            echo "::warning::Main changed during generation; wait for the next run."
+            exit 1
+          }
+          cp "$RUNNER_TEMP/changelog/CHANGELOG.md" CHANGELOG.md
+          python3 .github/scripts/repo_guards.py
+
+          # This reserved branch may contain only our own changelog commits.
+          # Refuse to replace it if a human added anything or a lease changed.
+          remote=$(git ls-remote --heads origin "$ref" | cut -f1)
+          if [[ -n "$remote" ]]; then
+            git fetch --no-tags origin "$ref"
+            [[ "$(git rev-parse FETCH_HEAD)" == "$remote" ]] || exit 1
+            for commit in $(git rev-list HEAD.."$remote"); do
+              [[ "$(git show -s --format=%ae "$commit")" == "$bot_email" ]] || {
+                echo "::error::Automation branch contains non-bot work; use the artifact."
+                exit 1
+              }
+              [[ "$(git rev-list --parents -n 1 "$commit" | wc -w)" -eq 2 ]] || exit 1
+              [[ "$(git diff-tree --no-commit-id --name-only -r "$commit")" == "CHANGELOG.md" ]] || exit 1
+            done
+          fi
+
+          git switch -c "$branch"
+          git add -- CHANGELOG.md
+          git -c user.name='github-actions[bot]' -c user.email="$bot_email" \
+            commit -m "docs: refresh project changelog"
+          git push --force-with-lease="$ref:$remote" origin "HEAD:$ref"
+
+      - name: Show maintainer next step
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+        run: |
+          if [[ "$PUBLISH_OUTCOME" == "success" ]]; then
+            echo "Open or review the changelog PR: https://github.com/$GITHUB_REPOSITORY/compare/main...automation/changelog?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Branch update unavailable. Download the changelog artifact and submit CHANGELOG.md in a normal PR." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Branch update unavailable; artifact is preserved."
+          fi
+          echo "This workflow never creates, approves or merges pull requests." >> "$GITHUB_STEP_SUMMARY"
