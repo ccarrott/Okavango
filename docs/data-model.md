@@ -1,6 +1,6 @@
 # Data model: one shape for every identity check
 
-> **Status: proposal for [issue #14](https://github.com/okavang0/Okavango/issues/14). Nothing is decided.** Providers' docs were checked on 2026-12-23. All examples are made up.
+> **Status: first version, for [issue #14](https://github.com/okavang0/Okavango/issues/14). It can still change.** Nobody had answered the questions in [Discussion 66](https://github.com/okavang0/Okavango/discussions/66) by 2026-12-29, so they are listed under [Still open](#still-open). Providers' docs were checked again that day. All examples are made up.
 
 An app sends one kind of request and gets one kind of answer, whichever country or provider is underneath.
 
@@ -38,7 +38,7 @@ It works the same whoever runs Okavango, which is still open in [#62](https://gi
 | `country` | Yes | Two capital letters |
 | `id_type` | Yes | A name from that country's list. #15 adds the address that returns the list |
 | `id_number` | Yes | Text, never a number, so zeros at the start survive |
-| `reference` | Yes | The app's own name for this check, up to 100 characters. Refused if it contains the ID number |
+| `reference` | Yes | The app's own name for this check, up to 100 characters. Refused if it contains the ID number. Don't use an email address or phone number, because it comes back in the result |
 | `legal_reason` | Yes | Why the app may do this check. See [below](#legal-reason) |
 | `consent` | If the legal reason is `consent`, or the provider demands it | All three parts: when it was given, and the language and web address of the notice shown |
 | `given_names`, `last_name` | Some providers need them | Send both or neither. They get one answer, `name` |
@@ -245,6 +245,20 @@ When a provider sends the person's record instead of an answer, the adapter comp
 - We put every answer listed on five providers' pages into this shape: Smile ID, Didit, Dojah (South Africa), Prembly and Youverify, 55 in all. We left out two that only concern how Smile ID handles selfies. No two answers that need different actions look the same. Which action each one needs is our reading.
 - The status rule was run on every mix of answers. Losing an answer never turned a result into `verified` or `not_verified`.
 - **Not tested:** real provider responses, apart from Smile ID's sandbox. The late-result rules come from the earlier design and are not part of these tests.
+
+## Still open
+
+This is what the first version does until the group decides otherwise. Answer in [Discussion 66](https://github.com/okavang0/Okavango/discussions/66).
+
+| Question | This version |
+|---|---|
+| The name doesn't match, but the date of birth does | `partial`, because names are often spelled differently |
+| The provider says "high risk" | A warning and `partial`. It is the provider's opinion, not a fact from the register |
+| Do the legal reasons fit each country's law? | The [table above](#legal-reason). The other five country leads have not confirmed their columns yet |
+| The provider demands consent, but the app has another legal reason | Refused with `consent_required` |
+| Should the app be told that the holder has died? | Yes, as `deceased`. It helps stop fraud, but it is sensitive |
+| Selfies | Left out. So a Ghana Card check can't meet the biometric rule yet |
+| What does a country need that this can't express? | Not known |
 
 ## Where the ideas come from
 

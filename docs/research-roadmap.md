@@ -19,7 +19,7 @@ The original ID and compliance tasks may be closed while official formats and ot
 
 ## Backend design
 
-- Common verification request and result: [#14](https://github.com/okavang0/Okavango/issues/14), with the proposal in [Discussion #66](https://github.com/okavang0/Okavango/discussions/66).
+- Common verification request and result: [first version](data-model.md), for [#14](https://github.com/okavang0/Okavango/issues/14). Its open questions are in [Discussion #66](https://github.com/okavang0/Okavango/discussions/66).
 - Language-neutral OpenAPI contract: [#15](https://github.com/okavang0/Okavango/issues/15). Coordinate with the common data model and keep the contract a draft until the group agrees.
 - Backend stack decision: [#25](https://github.com/okavang0/Okavango/issues/25), [Discussion #56](https://github.com/okavang0/Okavango/discussions/56).
 - Deployment and hosting decision: [#62](https://github.com/okavang0/Okavango/issues/62), [Discussion #63](https://github.com/okavang0/Okavango/discussions/63).
